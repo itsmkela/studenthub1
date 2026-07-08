@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  ADMIN
+  STAFF
+  STUDENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  SUSPENDED
+}
+
+// ... existing enums ...
+
+model Person {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String   @unique
+  password  String
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relation to Student
+  student Student?
+
+  @@map("persons")
+}
+
+model Student {
+  id             String        @id @default(cuid())
+  personId       String        @unique
+  person         Person        @relation(fields: [personId], references: [id])
+  studentId      String        @unique
+  firstName      String
+  lastName       String
+  gender         Gender
+  dateOfBirth    DateTime
+  phone          String?
+  department     String
+  course         String?
+  level          String
+  status         StudentStatus @default(ACTIVE)
+  enrollmentDate DateTime      @default(now())
+  createdAt      DateTime      @default(now()) // Ongeza hii
+  updatedAt      DateTime      @updatedAt // Ongeza hii
+
+  @@map("students")
+}
